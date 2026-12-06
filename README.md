@@ -1,6 +1,8 @@
 # 🦷 TuDentaria
 
-> **TuDentaria** es un sistema web de gestión clínica odontológica desarrollado con Spring Boot y Bootstrap.
+> **TuDentaria (SGOT)** es un sistema web de gestión clínica odontológica desarrollado con Spring Boot 3.3.5 (Java 17), Thymeleaf, Spring Security y Docker.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AaronDPV/TuDentaria)
 
 ---
 
@@ -36,5 +38,11 @@
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone [https://github.com/tu-usuario/tudentaria.git](https://github.com/tu-usuario/tudentaria.git)
-   cd tudentaria
+   git clone https://github.com/AaronDPV/TuDentaria.git
+   cd TuDentaria
+   ```
+
+2. **Despliegue Todo-en-Uno en la Nube:**
+   - **Render (Web Service Docker + PostgreSQL gratuito en 1 clic):** haz clic en el botón **Deploy to Render** de arriba o revisa la [Guía de Despliegue](docs/despliegue/README.md).
+   - **Railway (Docker + MySQL en un proyecto):** conecta el repositorio y añade un servicio MySQL en el mismo proyecto (`railway.json`).
+   - **Docker Compose (App + MySQL 8.0):** ejecuta `docker compose up -d --build`.
