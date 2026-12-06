@@ -29,6 +29,15 @@ jobs:
       - name: Otorgar permisos de ejecución a Maven Wrapper
         run: chmod +x mvnw
 
+      - name: Preparar Maven Wrapper (con reintentos ante fallos de red)
+        run: |
+          for i in 1 2 3 4; do
+            ./mvnw -v && exit 0
+            echo "Descarga de Maven fallida (intento $i), reintentando en 15s..."
+            sleep 15
+          done
+          exit 1
+
       - name: Compilar y ejecutar pruebas unitarias
         env:
           SPRING_DATASOURCE_URL: jdbc:h2:mem:tudentaria_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE

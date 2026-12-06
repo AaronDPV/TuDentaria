@@ -26,6 +26,15 @@ jobs:
       - name: Otorgar permisos de ejecución a Maven Wrapper
         run: chmod +x mvnw
 
+      - name: Preparar Maven Wrapper (con reintentos ante fallos de red)
+        run: |
+          for i in 1 2 3 4; do
+            ./mvnw -v && exit 0
+            echo "Descarga de Maven fallida (intento $i), reintentando en 15s..."
+            sleep 15
+          done
+          exit 1
+
       - name: Empaquetar aplicación JAR (sin tests)
         run: ./mvnw clean package -DskipTests
 
