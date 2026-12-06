@@ -29,14 +29,29 @@ jobs:
       - name: Otorgar permisos de ejecución a Maven Wrapper
         run: chmod +x mvnw
 
-      - name: Preparar Maven Wrapper (con reintentos ante fallos de red)
+      - name: Cachear distribución de Maven Wrapper
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: mvnw-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Preparar Maven (wrapper con reintentos, espejo y respaldo)
         run: |
-          for i in 1 2 3 4; do
-            ./mvnw -v && exit 0
-            echo "Descarga de Maven fallida (intento $i), reintentando en 15s..."
-            sleep 15
+          for i in 1 2 3; do
+            if ./mvnw -v; then echo "MVN=./mvnw" >> "$GITHUB_ENV"; exit 0; fi
+            echo "Descarga fallida (intento $i), reintentando en 10s..."; sleep 10
           done
-          exit 1
+          export MVNW_REPOURL=https://repo1.maven.org/maven2
+          for i in 1 2; do
+            if ./mvnw -v; then
+              echo "MVN=./mvnw" >> "$GITHUB_ENV"
+              echo "MVNW_REPOURL=$MVNW_REPOURL" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::No se pudo descargar Maven Wrapper; se usa el Maven preinstalado del runner."
+          mvn -v && echo "MVN=mvn" >> "$GITHUB_ENV"
 
       - name: Compilar y ejecutar pruebas unitarias
         env:
@@ -47,4 +62,4 @@ jobs:
           SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.H2Dialect
           SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.H2Dialect
           SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
-        run: ./mvnw clean test
+        run: $MVN clean test
