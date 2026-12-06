@@ -1,0 +1,44 @@
+services:
+  sgot-db:
+    image: mysql:8.0
+    container_name: sgot-tudentaria-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root1234}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-tudentaria}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot1234"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  sgot-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sgot-tudentaria:latest
+    container_name: sgot-tudentaria-app
+    restart: unless-stopped
+    depends_on:
+      sgot-db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      MYSQLHOST: sgot-db
+      MYSQLPORT: 3306
+      MYSQLDATABASE: ${MYSQL_DATABASE:-tudentaria}
+      MYSQLUSER: root
+      MYSQLPASSWORD: ${MYSQL_ROOT_PASSWORD:-root1234}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  mysql_data:
+  uploads_data:

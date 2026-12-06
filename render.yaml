@@ -1,0 +1,43 @@
+# =====================================================================
+# Render Blueprint - Despliegue Todo-en-Uno (Web App Docker + PostgreSQL)
+# Despliegue en 1 clic: https://render.com/deploy?repo=https://github.com/AaronDPV/TuDentaria
+# =====================================================================
+databases:
+  - name: tudentaria-db
+    databaseName: tudentaria
+    user: tudentaria_user
+    plan: free
+
+services:
+  - type: web
+    name: sgot-tudentaria
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: update
+      - key: DB_HOST
+        fromDatabase:
+          name: tudentaria-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: tudentaria-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: tudentaria-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: tudentaria-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: tudentaria-db
+          property: password
